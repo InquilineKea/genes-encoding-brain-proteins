@@ -8,7 +8,7 @@ const badge=z=>'<span class="source-pill '+(z.physical?'':'inferred')+'">'+E(evi
 const href=(file,g)=>file+'.html?gene='+encodeURIComponent(g);
 function init(){
  rowsById=new Map(D.complexes.map(z=>[z.id,z]));structById=new Map(P.structures.map(z=>[z.id,z]));atlasIds=[...new Set(Object.values(S.genes).flatMap(z=>z.ids))];
- let url=new URLSearchParams(location.search),q=url.get('gene');if(S.genes[q])selected=q;
+ let url=new URLSearchParams(location.search),q=url.get('gene');if(S.genes[q])selected=q;let cpx=url.get('complex');if(rowsById.has(cpx))cpSelected=cpx;
  $('geneList').innerHTML=Object.entries(M.genes).map(([g,z])=>'<option value="'+E(g)+'">'+E(z.name)+'</option>').join('');
  $('genePresets').innerHTML=['KDM5B','CACNA1A','KCNMA1','GRM3','NSF','GRIN2B','GABRA2','TNRC6B'].map(g=>'<button data-g="'+g+'">'+g+'</button>').join('');
  $('genePresets').querySelectorAll('button').forEach(b=>b.onclick=()=>chooseGene(b.dataset.g));$('chooseGene').onclick=()=>chooseGene($('gene').value);$('gene').onkeydown=e=>{if(e.key==='Enter')chooseGene(e.target.value)};
@@ -107,7 +107,7 @@ function drawCatalog(){
  $('complexTable').querySelectorAll('button').forEach(b=>b.onclick=()=>{chooseComplex(b.dataset.id);$('complexDetail').scrollIntoView({behavior:'smooth',block:'start'})});$('complexPage').textContent='Page '+(cpPage+1)+' / '+max;$('complexPrev').disabled=cpPage===0;$('complexNext').disabled=cpPage>=max-1;
 }
 function chooseComplex(id){
- let r=rowsById.get(id);if(!r)return;cpSelected=id;
+ let r=rowsById.get(id);if(!r)return;cpSelected=id;history.replaceState(null,'','?gene='+encodeURIComponent(selected)+'&complex='+encodeURIComponent(id)+location.hash);
  // SVG is a composition wheel, never a contact or spatial model. Group repetitions by exact protein identity.
  let ps=r.proteins,n=ps.length,rad=n>18?125:100,sz=n>18?320:260,center=sz/2;
  let svg='<svg viewBox="0 0 '+sz+' '+sz+'" role="img" aria-label="Nonspatial composition diagram">'+

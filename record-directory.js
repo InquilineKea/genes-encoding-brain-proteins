@@ -1,0 +1,3 @@
+// Progressive enhancement; every record link is present in the initial HTTP HTML.
+const search=document.querySelector('[data-directory-search]');
+if(search){const rows=[...document.querySelectorAll('[data-directory-row]')],groups=[...document.querySelectorAll('[data-directory-group]')],counter=document.querySelector('[data-directory-counter]');search.addEventListener('input',()=>{let q=search.value.trim().toLowerCase(),n=0;for(const r of rows){r.hidden=!!q&&!r.textContent.toLowerCase().includes(q);if(!r.hidden)n++}for(const g of groups)g.hidden=!g.querySelector('[data-directory-row]:not([hidden])');counter.textContent=n+' of '+rows.length+' records'})}

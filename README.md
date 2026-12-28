@@ -198,3 +198,14 @@ node complex-test.cjs
 ```
 
 Sources and checksums appear in `complex-data.json`, `complex-summary-data.json` and `complex-structures.json`. No user genetic data are used. Complexity metrics are a separate descriptive view, never additional points toward cognitive causal evidence.
+
+### Crawlable public research records
+
+The static [gene directory](gene-records.html) links to all 1,048 public source gene records, and the [complex directory](complex-records.html) links to 476 curated human assemblies relevant to atlas proteins. Every individual record has meaningful readable source-specific data, references, limitations and ordinary HTML links back to the interactive scientific tools; no JavaScript is required for the records. Low-coverage navigable gene records are marked `noindex,follow` and excluded from the sitemap rather than promoted as thin results. All canonical indexable pages have distinct descriptive metadata, social metadata, WebPage/CollectionPage or WebApplication schema, and a self-canonical absolute URL. The public [XML sitemap](sitemap.xml) lists only eligible canonical pages; the [research guide](research-guide.html) describes the tools and their evidence limits.
+
+```sh
+python3 build_searchable_records.py
+python3 search-records-test.py
+```
+
+This is a reproducible public reference directory, not search-engine-only text, private genomic content or a prediction of cognitive ability. Google can discover and crawl the ordinary links and sitemap, but indexing and placement are external outcomes. A GitHub Pages project's own path is not the domain root; this project does not claim a host-level robots.txt setting or Search Console verification. See [Google Search Central link guidance](https://developers.google.com/search/docs/crawling-indexing/links-crawlable), [canonical guidance](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) and [sitemap guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap).
