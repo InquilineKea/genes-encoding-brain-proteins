@@ -7,6 +7,7 @@ def valid(x): return isinstance(x,(float,int)) and math.isfinite(x)
 A=load('architecture-data.json'); W=load('protein-workbench-data.json'); R=load('regulation-data.json'); E=load('evolution-data.json'); C=load('cognition-data.json'); P=load('cognition-profile-data.json'); D=load('development-data.json'); M=load('pathway-data.json'); O=load('data.json'); Q=load('eas-core-genes.json')
 a={x['symbol']:x for x in A['records']}; w=W['genes']; r=R['genes']; evo={x['symbol']:x for x in E['records']}; orig={x['symbol']:x for x in O['genes']}; profiles={**D['genes'],**P['genes']}
 spliceRef=load('splice-perturbation-reference.json')
+complexSummary=load('complex-summary-data.json') if Path('complex-summary-data.json').exists() else {'genes':{}}
 symbols=sorted(set(a)|set(w)|set(r)|set(orig)|set(Q['extended'])|set(Q['global']))
 locs=[('nucleus',r'nuclear|nucleus|nucleolus|chromosom|chromatin'),('soma',r'cytoplasm|cytosol|cytoplasmic|cytoskeleton'),('mito',r'mitochondri'),('er',r'endoplasmic reticulum|golgi'),('membrane',r'plasma membrane|cell membrane|cell surface|basolateral|apical membrane'),('dendrite',r'dendrit|postsynap|spine'),('axon',r'axon|presynap|synaptic vesicle|bouton'),('endo',r'endosom|lysosom|phagosome|autophago'),('outside',r'extracellular|secreted|external side')]
 out={}
@@ -108,9 +109,13 @@ for g in symbols:
  det['easLead']=[{'study':t['study'],'phenotype':t['phenotype'],'p':t['p'],'snp':t['snp'],'type':t['kind']} for t in C['variants'] if g in t['genes'] and t.get('lead')]
  det['globalTests']=[t['p'] for t in C['davies']['genes'] if t['gene']==g]
  det['originalEvidence']=[k for k in ['common2017','rare2026','morph2023'] if o.get(k)]
+ cx=complexSummary['genes'].get(g,{})
+ if cx.get('accession')==z.get('accession') and z.get('accession'):
+  for k in ['complexCount','physicalCount','maxDistinct','maxKnownCopies','coMembers','physicalCoMembers','maxKnownMassKda','exactPdbCount','maxPdbProteinChains']:v[k]=cx.get(k)
+  det['complex']={'ids':cx.get('ids',[]),'structures':cx.get('structures',[]),'sourceSubunitAvailable':bool(cx.get('sourceSubunit')),'percentiles':cx.get('percentiles',{})}
  z['coverage']={'sequence':valid(v.get('aaLength')),'architecture':valid(v.get('canonicalExons')),'turnover':valid(v.get('halfLife')),'oxidation':valid(v.get('sulfurPct')),'srsf1':valid(v.get('srsf1Tested')),'regulation':valid(v.get('brainE')),'evolution':valid(v.get('chimpIdentity')) or valid(v.get('mouseIdentity')),'development':bool(det.get('development')),'localization':bool(det.get('locTerms'))}
  out[g]=z
-sourcefiles=['architecture-data.json','protein-workbench-data.json','regulation-data.json','evolution-data.json','cognition-data.json','cognition-profile-data.json','development-data.json','pathway-data.json','data.json','eas-core-genes.json','splice-perturbation-reference.json']
+sourcefiles=['architecture-data.json','protein-workbench-data.json','regulation-data.json','evolution-data.json','cognition-data.json','cognition-profile-data.json','development-data.json','pathway-data.json','data.json','eas-core-genes.json','splice-perturbation-reference.json']+(['complex-summary-data.json'] if Path('complex-summary-data.json').exists() else [])
 meta={'schema':'integrated-molecular-evidence-v1','sourceHashes':{f:hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in sourcefiles},'stages':P['stages'],'locationBackground':W['meta']['locationBackground'],'turnoverReference':W['meta']['sources']['turnover'],'reference':A['meta']['background'],'counts':{k:sum(z['coverage'][k] for z in out.values()) for k in next(iter(out.values()))['coverage']},'conflicts':sum(bool(z['held'] or z['proteinMismatch']) for z in out.values())}
 Path('comparison-data.json').write_text(json.dumps({'meta':meta,'genes':out},ensure_ascii=False,separators=(',',':')))
 print('rows',len(out),'coverage',meta['counts'],'identifier holds',meta['conflicts'])

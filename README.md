@@ -182,3 +182,19 @@ node mechanism-test.cjs
 ```
 
 The [structure gallery](gallery.html) links from each flagship evidence record to the actual reference protein structure and preserves limitations about modeled structures and cross-protein comparison.
+
+### Multiprotein assemblies and complexity
+
+[Protein Assemblies & Complexity Atlas](complexes.html) maps the public human [Complex Portal curated ComplexTAB](https://ftp.ebi.ac.uk/pub/databases/intact/complex/current/complextab/9606.tsv), release 2026-11-20, to reviewed atlas accessions. The separate predicted-complex export is **not** included. Exact source participant identity and parent-accession mappings are retained separately. ECO:0000353 physical interaction evidence, mixed-species experimental reconstruction, and other curated reconstruction codes are separate categories. Protein copy counts use the expanded participant list and are held if any stoichiometry is unknown. A three-protein ABC complex and an A2B heterotrimer are differentiated from triheteromeric tetramers or heteropentamers. Theoretical protein-only assembly mass is computed only for complete known copy counts and exact canonical unprocessed accessions; it excludes nonprotein materials and processing. Co-membership is not evidence of pairwise binding, and a record count is not a count of independent experiments.
+
+The atlas uses published RCSB PDB metadata to display 18 illustrative experimental biological assemblies, separately from curated membership and monomer prediction. Biologically relevant subunit composition, deposited polymer entities, chaperones, antibody fragments, engineered constructs and nonhuman homologues are distinguished. The WebGL viewer downloads the actual assembly coordinate file, uses coordinate matching for chain/entity colors, and falls back to a genuine backbone projection if WebGL is unavailable. The composition wheel in the catalog is an explicitly nonspatial diagram. Reviewed UniProt subunit annotation text is shown separately rather than converted into stoichiometry or counted as additional physical membership.
+
+```sh
+python3 complex_structures_fetch.py /path/to/public/rcsb-metadata
+python3 complex_extract.py /path/to/public/complex-portal-and-uniprot-subunit /path/to/public/uniprot.tsv
+python3 comparison_extract.py
+python3 mechanism_extract.py /path/to/PMC10260403.1.xml
+node complex-test.cjs
+```
+
+Sources and checksums appear in `complex-data.json`, `complex-summary-data.json` and `complex-structures.json`. No user genetic data are used. Complexity metrics are a separate descriptive view, never additional points toward cognitive causal evidence.
