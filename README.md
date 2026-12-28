@@ -171,3 +171,14 @@ node evolution-test.cjs
 ```
 
 The source URLs and hashes appear in the parent evidence tables and generated reference files. Browser integration tests cover real AlphaFold retrieval, exact sequence gate, worker calculation, selected residue, matched reference, and mobile layout.
+
+### Cognitive mechanistic evidence frontier and structure gallery
+
+[Mechanistic evidence atlas](mechanism.html) classifies all 1,048 source gene records using separate evidence lanes, not a quantitative intelligence or risk score. The primary directly measured rare evidence combines observed-only FIS status from van den Berg et al. 2026 and exact RT/VNR results from [Chen et al. 2023, Table 1](https://doi.org/10.1038/s41588-023-01398-8), with phenotype-specific and across-test Bonferroni gates separated. Education-only endpoint results are not counted. The paper XML is publicly retrievable at the PMC OA link encoded in the generated data. UKB sample overlap is explicitly noted. Published gene-based common cognition tests, Patch-seq expression/physiology correlations, curated primary experiments and severe clinical outcomes are not treated as independent causal proofs. Selected primary mechanistic studies, including important negative or context-dependent findings, are curated in `primary-mechanisms.json`. Absence of a review record is not negative evidence. Evidence tiers are rules based on the type of association and experimentally tested mechanism, not effect magnitude or a personal prediction.
+
+```sh
+python3 mechanism_extract.py /path/to/PMC10260403.1.xml
+node mechanism-test.cjs
+```
+
+The [structure gallery](gallery.html) links from each flagship evidence record to the actual reference protein structure and preserves limitations about modeled structures and cross-protein comparison.

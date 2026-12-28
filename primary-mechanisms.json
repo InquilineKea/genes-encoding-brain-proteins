@@ -1,0 +1,409 @@
+{
+  "KDM5B": {
+    "mechanism": "Chromatin / developmental transcription",
+    "protein": "H3K4 histone demethylase",
+    "neural": "Gene dosage alters developmental and adult brain transcriptional programs.",
+    "behavior": true,
+    "humanDose": true,
+    "neuralPerturbation": true,
+    "clinical": true,
+    "studies": [
+      {
+        "id": "37231097",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37231097/",
+        "type": "Human rare gene burden + gene-targeted mouse experiment",
+        "system": "UK Biobank adults and Kdm5b WT/heterozygous/homozygous mice",
+        "finding": "Observed direct RT and VNR associations; mice showed dose-related changes in spatial memory (Barnes maze, p=.012) and object recognition (p=.042), alongside anxiety and brain RNA changes.",
+        "limit": "Human UKB analyses overlap between years; mouse behavior and developmental dose changes do not establish the molecular mediator of ordinary human cognitive variation."
+      }
+    ]
+  },
+  "KCNMA1": {
+    "mechanism": "Voltage and calcium-dependent excitability",
+    "protein": "BK potassium-channel pore-forming subunit",
+    "neural": "Calcium-activated K⁺ outflow and Ca²⁺ oscillations support CA1 synaptic potentiation.",
+    "behavior": true,
+    "neuralPerturbation": true,
+    "studies": [
+      {
+        "id": "37989805",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37989805/",
+        "type": "Cell-specific genetic perturbation",
+        "system": "Mouse CA1 pyramidal neuron conditional knockout; brain slices and cultured neurons",
+        "finding": "Conditional loss impaired hippocampal LTP and learning/memory; cellular K⁺ and Ca²⁺ measurements linked BK function to activity-dependent plasticity.",
+        "limit": "Mouse knockout is much larger than typical common human regulatory changes; not evidence that increasing channel activity improves human cognition."
+      },
+      {
+        "id": "24303038",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24303038/",
+        "type": "Whole-animal genetic perturbation",
+        "system": "Mouse BK channel knockout",
+        "finding": "Found impaired spatial learning and sensory gating, with working and spatial reference memory spared on the tested paradigms.",
+        "limit": "Different tasks measure different cognitive processes; this is not a global cognitive phenotype."
+      }
+    ]
+  },
+  "CACNA1A": {
+    "mechanism": "Presynaptic calcium and neurotransmitter release",
+    "protein": "CaV2.1 P/Q-type voltage-gated Ca²⁺ channel",
+    "neural": "Forebrain glutamatergic transmitter release and plasticity depend on presynaptic calcium entry.",
+    "behavior": true,
+    "neuralPerturbation": true,
+    "studies": [
+      {
+        "id": "24205277",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24205277/",
+        "type": "Forebrain-specific genetic knockout",
+        "system": "Adult mouse forebrain excitatory neurons",
+        "finding": "Forebrain CaV2.1 deletion impaired hippocampal glutamatergic transmission and produced deficits on cognitive behavioral tests.",
+        "limit": "Large targeted deletion; human channelopathy effects can be gain- or loss-of-function, and the 2026 SKAT-O test is nondirectional."
+      },
+      {
+        "id": "17146767",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/17146767/",
+        "type": "Conditional knockout / electrophysiology",
+        "system": "Mouse neuronal channels and synaptic physiology",
+        "finding": "Conditional channel loss abolished CaV2.1-mediated transmission with compensation by another calcium-channel class at the studied synapse.",
+        "limit": "Severe knockout phenotypes and compensation differ from mild variation in human cognition."
+      }
+    ]
+  },
+  "GRM3": {
+    "mechanism": "Glutamatergic metaplasticity",
+    "protein": "Metabotropic glutamate receptor mGlu3",
+    "neural": "Pyramidal-cell mGlu3 and mGlu5 cooperation changes hippocampal plasticity and circuit disinhibition.",
+    "behavior": true,
+    "neuralPerturbation": true,
+    "studies": [
+      {
+        "id": "33965197",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/33965197/",
+        "type": "Pharmacology plus cell-specific genetic deletion",
+        "system": "Mouse hippocampus and trace fear conditioning; ex vivo slices",
+        "finding": "mGlu3 activation changed hippocampal metaplasticity and trace fear learning; selective mGlu3/mGlu5 deletion abolished the activation effect.",
+        "limit": "The human GWAS and neuron-expression associations do not establish the same alleles or causal pathway; the behavioral task is not general intelligence."
+      },
+      {
+        "id": "34035469",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/34035469/",
+        "type": "Adult cortex cell-specific perturbation",
+        "system": "Mouse prefrontal pyramidal cells",
+        "finding": "Genetic ablation removed mGlu3-dependent LTD at amygdala–prefrontal synapses with task-specific affective changes.",
+        "limit": "Affective behavior is distinct from cognitive ability."
+      }
+    ]
+  },
+  "PCLO": {
+    "mechanism": "Presynaptic active-zone organization",
+    "protein": "Piccolo scaffold",
+    "neural": "Piccolo influences reserve-pool vesicle dynamics, actin organization and release.",
+    "behavior": false,
+    "neuralPerturbation": true,
+    "studies": [
+      {
+        "id": "18519737",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/18519737/",
+        "type": "Gene-specific neuronal knockdown",
+        "system": "Cultured hippocampal neurons",
+        "finding": "Piccolo depletion changed vesicle exocytosis through a Synapsin1a-dependent presynaptic mechanism.",
+        "limit": "Measures synaptic release rather than cognitive behavior; removal is not the exact human variants."
+      },
+      {
+        "id": "21976510",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/21976510/",
+        "type": "Knockdown and allele-model comparison",
+        "system": "Cultured hippocampal neurons and mouse Pclo allele",
+        "finding": "Knockdown affected presynaptic F-actin assembly. A targeted exon-deletion mouse retained other isoforms and did not reproduce that defect.",
+        "limit": "Isoform escape is a real uncertainty in interpreting PTVs and loss-of-function models."
+      }
+    ]
+  },
+  "TNRC6B": {
+    "mechanism": "Post-transcriptional RNA silencing",
+    "protein": "GW182 family miRNA effector",
+    "neural": "RNA-induced silencing machinery modifies translation and transcript stability; direct neural mediation of the cognitive signal remains unresolved.",
+    "behavior": false,
+    "neuralPerturbation": false,
+    "biochemical": true,
+    "clinical": true,
+    "studies": [
+      {
+        "id": "32152250",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/32152250/",
+        "type": "Human clinical genotype–phenotype series",
+        "system": "17 unrelated individuals with rare TNRC6B variants",
+        "finding": "All 17 clinically ascertained individuals had developmental delay/intellectual disability; authors favored haploinsufficiency.",
+        "limit": "Ascertainment is clinical, not representative of normal-range cognitive ability; not a penetrance estimate."
+      },
+      {
+        "id": "19470757",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19470757/",
+        "type": "Molecular perturbation / reporter",
+        "system": "Human TNRC6 family proteins and reporter constructs",
+        "finding": "TNRC6B associates with Argonaute and its C-terminal region mediates translational silencing.",
+        "limit": "A cell-reporter mechanism is not a neuronal circuit or behavior result."
+      }
+    ]
+  },
+  "ELAVL2": {
+    "mechanism": "Neuronal RNA processing",
+    "protein": "ELAV-like RNA-binding protein 2",
+    "neural": "Alternative splicing and transcript abundance networks in human neurons.",
+    "behavior": false,
+    "neuralPerturbation": true,
+    "studies": [
+      {
+        "id": "27260404",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/27260404/",
+        "type": "Human neuron gene-specific perturbation",
+        "system": "Human neuronal model, ELAVL2 reduction and RNA sequencing",
+        "finding": "Reduction of ELAVL2 changed expression and alternative splicing networks enriched for synaptic and neurodevelopmental genes.",
+        "limit": "Human cellular mechanism, but no demonstration that the specific GWAS variants affect cognition through it."
+      },
+      {
+        "id": "40560724",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40560724/",
+        "type": "Neuron-type-specific splicing experiment",
+        "system": "Mouse neocortical reference and ESC-derived neuronal differentiation",
+        "finding": "Elavl2 was validated as a regulator of splicing characteristic of one GABAergic interneuron developmental lineage.",
+        "limit": "Lineage-specific splicing is not a cognitive behavioral outcome."
+      }
+    ]
+  },
+  "PTPRD": {
+    "mechanism": "Neurogenesis and synapse organization",
+    "protein": "Receptor-type protein tyrosine phosphatase delta",
+    "neural": "Dephosphorylates growth-factor receptors to regulate progenitor differentiation and influences synaptic function.",
+    "behavior": false,
+    "neuralPerturbation": true,
+    "studies": [
+      {
+        "id": "31914388",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/31914388/",
+        "type": "Gene-specific developmental perturbation",
+        "system": "Developing mouse cortex",
+        "finding": "Ptprd loss changed neurogenesis and neuron positioning through excess TrkB/PDGFRβ and downstream signaling.",
+        "limit": "Not a cognitive behavioral assay."
+      },
+      {
+        "id": "38890753",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/38890753/",
+        "type": "Adult follow-up of gene deficiency",
+        "system": "Adult Ptprd heterozygous and knockout mice",
+        "finding": "Increased cortical excitatory neuron number and altered synaptic function persisted, but learning and memory impairments were not observed in that study.",
+        "limit": "Important negative behavioral result; altered neuronal biology is not automatically altered cognition."
+      },
+      {
+        "id": "40329347",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40329347/",
+        "type": "Aging-specific mouse experiment",
+        "system": "Aged Ptprd-deficient mice",
+        "finding": "Reported age-associated tau phosphorylation, inflammatory changes and learning/memory impairment.",
+        "limit": "Aging and degeneration are different phenotypes from ordinary cognitive ability; results differ by context."
+      }
+    ]
+  },
+  "EFNA5": {
+    "mechanism": "Axon guidance and arborization",
+    "protein": "Ephrin-A5 ligand",
+    "neural": "Organizes growth and topology of cortical and thalamocortical projections.",
+    "behavior": false,
+    "neuralPerturbation": true,
+    "studies": [
+      {
+        "id": "18463505",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/18463505/",
+        "type": "Gene-targeted developmental anatomy",
+        "system": "Mouse thalamocortical innervation",
+        "finding": "Ephrin-A5 mutants had substantially reduced terminal axonal arborization despite preserved laminar specificity.",
+        "limit": "Anatomical intervention, not a human cognitive or cognitive behavioral outcome."
+      },
+      {
+        "id": "12417660",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/12417660/",
+        "type": "Gene-targeted circuit mapping",
+        "system": "Postnatal mouse thalamocortical projections",
+        "finding": "Absence of ephrin-A5 caused inappropriate limbic thalamocortical projections to persist.",
+        "limit": "Circuit development does not establish the human association mechanism."
+      }
+    ]
+  },
+  "SORCS3": {
+    "mechanism": "Postsynaptic receptor trafficking",
+    "protein": "VPS10P-domain sortilin-related receptor",
+    "neural": "PICK1 and glutamate receptor localization contribute to synaptic depression.",
+    "behavior": true,
+    "neuralPerturbation": true,
+    "studies": [
+      {
+        "id": "24069373",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24069373/",
+        "type": "Gene-targeted synaptic physiology and behavior",
+        "system": "Sorcs3-deficient mice",
+        "finding": "Loss impaired NMDA-dependent and independent LTD and changed fear-memory extinction, with altered PICK1 localization.",
+        "limit": "Fear extinction is task-specific. The exact independent human general-cognition gene-level signal is not verified in this atlas."
+      }
+    ]
+  },
+  "GIGYF1": {
+    "mechanism": "Growth-factor signaling and neurodevelopment",
+    "protein": "Grb10-interacting GYF protein 1",
+    "neural": "IGF1R/ERK signaling and excitatory neuron development, including hippocampal synaptic pathways.",
+    "behavior": false,
+    "neuralPerturbation": true,
+    "clinical": true,
+    "studies": [
+      {
+        "id": "36924980",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/36924980/",
+        "type": "Gene-specific animal perturbation",
+        "system": "Zebrafish and mouse knockout models",
+        "finding": "Excitatory-neuron-specific knockout altered repetitive behavior and social memory, with changes in CA2 neurons and synaptic pathways.",
+        "limit": "Social memory and developmental disorder are not general cognitive ability."
+      },
+      {
+        "id": "35917186",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/35917186/",
+        "type": "Conditional brain knockout and molecular assay",
+        "system": "Mouse brain and cell studies",
+        "finding": "Haploinsufficiency changed upper-layer neuron development, social behavior and surface IGF1R/ERK signaling; significant cognitive impairment was not observed in this experiment.",
+        "limit": "Contrasting endpoints matter; 2023 direct RT/VNR results did not pass the study thresholds."
+      }
+    ]
+  },
+  "SLC8A1": {
+    "mechanism": "Local sodium/calcium homeostasis",
+    "protein": "NCX1 sodium/calcium exchanger",
+    "neural": "Controls cellular Ca²⁺ dynamics and hippocampal plasticity.",
+    "behavior": true,
+    "neuralPerturbation": true,
+    "studies": [
+      {
+        "id": "32048166",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/32048166/",
+        "type": "Gene-specific upregulation and pharmacological perturbation",
+        "system": "Mouse hippocampal, cortical and amygdala neurons",
+        "finding": "NCX1 overexpression or selective stimulation enhanced particular spatial/contextual memory tasks, not object recognition; anxiety-related behavior also increased.",
+        "limit": "The human 2026 signal is combined observed/imputed; 2023 significant phenotype was education, excluded from direct-evidence tier. Benefits and tradeoffs in mice are not human intervention guidance."
+      }
+    ]
+  },
+  "RC3H2": {
+    "mechanism": "RNA regulation and stress signaling",
+    "protein": "Roquin-2 RNA-binding/E3 ubiquitin ligase",
+    "neural": "No gene-specific neuronal cognitive mechanism established in the primary source checked.",
+    "behavior": false,
+    "neuralPerturbation": false,
+    "biochemical": true,
+    "studies": [
+      {
+        "id": "24448648",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24448648/",
+        "type": "Cellular functional siRNA screen",
+        "system": "HeLa cells and C. elegans ortholog",
+        "finding": "Roquin-2 supports degradation of ASK1 during oxidative stress and limits sustained downstream stress-kinase signaling.",
+        "limit": "Non-neural stress biology; this does not explain the human reasoning association."
+      }
+    ]
+  },
+  "NSF": {
+    "mechanism": "AMPA receptor retention and trafficking",
+    "protein": "N-ethylmaleimide-sensitive fusion ATPase",
+    "neural": "NSF–GluA2 interaction maintains synaptic AMPA receptor responses and receptor recycling.",
+    "behavior": true,
+    "neuralPerturbation": true,
+    "studies": [
+      {
+        "id": "9697854",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/9697854/",
+        "type": "Acute target-specific molecular perturbation",
+        "system": "Rat hippocampal CA1 pyramidal neurons",
+        "finding": "Intracellular peptide competition or anti-NSF antibody reduced AMPA receptor-mediated synaptic transmission.",
+        "limit": "Perturbs a molecular interaction rather than a human cognitive allele."
+      },
+      {
+        "id": "24753224",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24753224/",
+        "type": "Specific interaction disruption and behavior",
+        "system": "Rat dorsal hippocampus, object-location and contextual fear memory",
+        "finding": "Disrupting NSF–GluA2 with two interference peptides reduced maintenance of consolidated memories, while new learning was still possible.",
+        "limit": "Complex-specific perturbation, not a selective NSF genetic dosage experiment; no human causal mediation established."
+      },
+      {
+        "id": "35993331",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/35993331/",
+        "type": "Mechanistic target and interaction perturbation",
+        "system": "Tau-deficient mouse models, primary neurons",
+        "finding": "Mapped tau–NSF interaction, AMPA receptor trafficking and memory phenotypes, including reversal by NSF inhibition.",
+        "limit": "Tau-loss context is disease/mechanism-specific and distinct from ordinary human cognitive variation."
+      }
+    ]
+  },
+  "PTPRT": {
+    "mechanism": "Synapse formation and dendritic arborization",
+    "protein": "Receptor protein tyrosine phosphatase T",
+    "neural": "Interaction with neuroligin adhesion molecules, Fyn regulation and Rac1-dependent cytoskeletal activity.",
+    "behavior": false,
+    "neuralPerturbation": true,
+    "studies": [
+      {
+        "id": "19816407",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19816407/",
+        "type": "Gene-specific neuronal expression perturbation",
+        "system": "Cultured neurons",
+        "finding": "PTPRT overexpression increased synapses; knockdown reduced synapse formation and dendritic integrity. Fyn-dependent phosphorylation altered function.",
+        "limit": "Cellular anatomy rather than cognitive behavior."
+      },
+      {
+        "id": "22767509",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/22767509/",
+        "type": "Molecular substrate and neuronal perturbation",
+        "system": "Hippocampal neuronal cultures and biochemical assays",
+        "finding": "PTPRT dephosphorylates BCR, a Rac1 GTPase-activating protein involved in actin and dendrite organization.",
+        "limit": "Demonstrates a plausible dendritic mechanism, not the causal human cognitive variant."
+      }
+    ]
+  },
+  "KCNIP2": {
+    "mechanism": "Dendritic excitability and K⁺-current gating",
+    "protein": "KChIP2 Kv4 auxiliary subunit",
+    "neural": "Regulates transient A-type potassium current in hippocampal pyramidal neurons.",
+    "behavior": false,
+    "neuralPerturbation": true,
+    "studies": [
+      {
+        "id": "23536187",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/23536187/",
+        "type": "Gene knockout and patch clamp",
+        "system": "Mouse hippocampal pyramidal neurons",
+        "finding": "Kchip2 deletion changed A-type K⁺ current and seizure susceptibility, demonstrating nonredundant modulation of excitability.",
+        "limit": "Seizure susceptibility is not cognitive ability, and direction of effects from ordinary expression variation is not established."
+      }
+    ]
+  },
+  "CDH8": {
+    "mechanism": "Neural adhesion and circuit connectivity",
+    "protein": "Cadherin-8",
+    "neural": "Type-II cadherin helps select synaptic connectivity in developing circuits.",
+    "behavior": false,
+    "neuralPerturbation": true,
+    "studies": [
+      {
+        "id": "25126785",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/25126785/",
+        "type": "Loss- and gain-of-function circuit assay",
+        "system": "Mouse retinal direction-selective circuit",
+        "finding": "Perturbing Cdh8/Cdh9 altered circuit connectivity and visually evoked responses.",
+        "limit": "Sensory retinal computation is not cognition or cortical dendritic mediation."
+      },
+      {
+        "id": "25158904",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/25158904/",
+        "type": "Circuit localization and developmental expression",
+        "system": "Mouse prefrontal corticostriatal circuits",
+        "finding": "Cdh8 was enriched in corticostriatal neurons and peaked during development of their synapses.",
+        "limit": "Expression/localization not proof of effect on measured cognition."
+      }
+    ]
+  }
+}
