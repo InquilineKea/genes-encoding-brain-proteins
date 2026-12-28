@@ -208,4 +208,16 @@ python3 build_searchable_records.py
 python3 search-records-test.py
 ```
 
-This is a reproducible public reference directory, not search-engine-only text, private genomic content or a prediction of cognitive ability. Google can discover and crawl the ordinary links and sitemap, but indexing and placement are external outcomes. A GitHub Pages project's own path is not the domain root; this project does not claim a host-level robots.txt setting or Search Console verification. See [Google Search Central link guidance](https://developers.google.com/search/docs/crawling-indexing/links-crawlable), [canonical guidance](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) and [sitemap guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap).
+This is a reproducible public reference directory, not search-engine-only text, private genomic content or a prediction of cognitive ability. Google can discover and crawl the ordinary links and sitemap, but indexing and placement are external outcomes. A GitHub Pages project's own path is not the domain root; this project does not claim a host-level robots.txt setting. The published Google site-verification file belongs to the public site and should be preserved; actual indexing is an external process. See [Google Search Central link guidance](https://developers.google.com/search/docs/crawling-indexing/links-crawlable), [canonical guidance](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) and [sitemap guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap).
+
+### Molecular co-membership network and database route explorer
+
+The [Molecular Network](network.html?gene=GRIN2B) integrates 1,048 atlas source genes, 972 exact unique reviewed-accession-eligible genes, 1,573 Reactome events, 173 physical-evidence curated Complex Portal complexes and 283 other curated complexes. 592 source genes map to at least one event. It renders a source-qualified neighborhood and bounded shortest gene–event routes without claiming a physical contact between every pair of proteins. Original source membership and evidence codes remain inspectable. The optional TAS gate and retained-atlas-size cap limit broad electronically inferred pathways; alternate states or nested pathways are not independent evidence. Exact isoform/processed-form-only assignments and shared accession identities are held rather than projected to a gene. Display order favors physical-evidence co-memberships, then other curated records, then selected Reactome records. No molecular importance score is computed. Gene-specific molecular metrics remain separated by assay and units. A practical starting route is GRIN2B → CPX-285 → GRIN1.
+
+```sh
+python3 network_extract.py
+node network-test.cjs
+node network-browser-test.cjs http://localhost:19021/
+python3 build_searchable_records.py
+python3 search-records-test.py
+```
