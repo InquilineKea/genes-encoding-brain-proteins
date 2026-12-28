@@ -60,3 +60,10 @@ node test.cjs
 The branching geometry lab is a deterministic illustrative 2-D tree, not a reconstruction and not
 a model of intelligence or any gene perturbation. Its cumulative length and Sholl circle intersections
 are computed from drawn segments. TDL and AP figures display separately sourced cell measurements.
+
+The passive cable workbench uses an explicit synthetic tree with segment axial conductance and
+half-segment membrane leaks, steady 1 pA distal stimulation, and exact tree elimination of the
+linear Kirchhoff system. It reports soma/tip voltage, input resistance and current-conservation
+residuals; Rall-type radius exponents, axial resistivity and membrane resistance are adjustable.
+It is an educational passive steady-state coarse compartment model, not active spiking or a
+mechanistic model of the associated genes. Analytical and current-conservation tests are included.

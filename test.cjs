@@ -14,3 +14,7 @@ let js=readFileSync('app.js','utf8'),s=js.slice(js.indexOf('function treeModel')
 const seg=c.tree(3,90);assert.equal(seg.length,5*(2**4-1));assert.ok(seg.every(q=>Math.abs(Math.hypot(q.nx-q.x,q.ny-q.y)-q.L)<1e-9));assert.equal(c.cross(seg,1),5);assert.equal(c.cross(seg,100000),0);
 assert.equal(c.cross([{x:-2,y:0,nx:2,ny:0}],1),2);
 console.log('All 140 source records, rare test semantics, 62 expression records, annotation gates, phenotype sample counts and Sholl geometry verified.');
+const cable=require('./cable.js');
+for(let depth of [1,3,5])for(let power of [1,1.5,2.5]){let t=cable.makeTree(depth,90,1.5,power),q=cable.solve(t,150,20000,t.tips[0]);assert.ok(Math.abs(q.closure-1)<1e-9&&q.maxResidual<1e-8);assert.ok(q.transfer>0&&q.transfer<1&&q.Rin>0&&q.voltage.every(v=>v>=0&&v<=q.input+1e-10))}
+let rt=cable.makeTree(3,90,1.5,1.5);for(let i=1;i<rt.nodes.length;i++){let kids=rt.nodes.filter(n=>n.parent===i);if(kids.length===2)assert.ok(Math.abs(kids.reduce((s,n)=>s+n.r**1.5,0)-rt.nodes[i].r**1.5)<1e-12)}
+console.log('Passive tree: Rall branching, nonnegative voltages and Kirchhoff/current closure verified across nine parameter cases.');
