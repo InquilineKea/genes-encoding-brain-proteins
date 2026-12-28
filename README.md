@@ -115,3 +115,29 @@ python3 pathway_extract.py --source-dir /tmp/brain-pathway-source
 node test.cjs
 node pathway-test.cjs
 ```
+
+## Expanded research atlas (2026-12-28)
+
+- [Measured cognition and East Asian research](cognition.html): source-separated exact published GWAS, gene-based, TWAS, targeted and clinical associations; EA-only studies excluded from the expansion. Nine East Asian sources; Davies 2018 direct measured general cognition (709 gene-test rows, 434 significant independent SNP records across 148 loci). Source overlap is not replication. BrainSpan donor-balanced RNA profiles are developmental cross-sectional summaries, not protein abundance.
+- [Architecture & human accelerated regions](architecture.html): GENCODE v49 transcript/junction counts, UniProt protein sequence features, TRRUST/CollecTRI signed TF evidence, published HAR overlaps and standard-gene reference distributions. See [source methods](architecture-sources.md).
+- [Evolution](evolution.html): ortholog protein identities, pairwise NG86 corrected dN/dS and window estimates; no claim of human-lineage-specific acceleration. Reference sampling and reliability gates are described on the page.
+- [Regulatory evidence](regulation.html): GTEx cis eQTL/sQTL gene-level significance, separate dbSUPER candidate links and GTEx v8 trans results. No causal target assignment or inference of individual splicing.
+- [Protein workbench](protein-workbench.html): on-demand public AlphaFold DB model, independently annotated cellular locations, UniProt function, measured human iPSC-neuron turnover, SRSF1 perturbation RNA sensitivity in non-neuronal cell lines, and sequence oxidation-sensitive-residue composition percentile. Localization annotation prevalence is not localization probability; the oxidation index is a chemical sequence proxy, not a measured damage rate.
+
+The JSON files contain derived public research records, not individual genotypes, personal data or raw expression samples. All five pages link methods and sources. Missing matches remain missing. Distinct source and coverage denominators are shown per layer.
+
+### Reproducing the cognition layer
+
+Source extracts and checksums are recorded in `cognition-data.json` and `cognition-profile-data.json`. Retrieve Europe PMC full-text XML for the listed PMC accessions; the primary Hong Kong supplementary XLSX files are MOESM3 (SNP), MOESM6 (MAGMA), and MOESM5 (TWAS). Davies 2018 Supplementary Data 6 and 4 are MOESM9 and MOESM7. Retrieve the Pan-UKB phenotype manifest (`https://pan-ukb-us-east-1.s3.amazonaws.com/sumstats_release/phenotype_manifest.tsv.bgz`) and BrainSpan GENCODE v10 archive (`https://brainspan.org/api/v2/well_known_file_download/267666525`). The extractors specify file names and accepted columns; reviewed human UniProt mapping and Reactome accession-pathway records are joined by exact identifiers. Run:
+
+```sh
+python3 cognition_extract.py --source-dir SOURCE --output-dir .
+python3 cognition_profiles_extract.py --source-dir SOURCE --output-dir .
+node cognition-test.cjs
+node architecture-test.cjs
+node evolution-test.cjs
+python3 evolution-test.py
+node regulation-test.cjs
+```
+
+The protein workbench also includes a Chromium/CDP integration test and its reproducible public-source extractor.

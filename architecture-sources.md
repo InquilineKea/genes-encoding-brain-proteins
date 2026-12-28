@@ -1,0 +1,23 @@
+# Public reference gene and protein architecture
+
+Reference-only data snapshot, 2026-12-28. No personal alleles, DNA, health information, or individual-level cognitive data. Sources in `architecture-data.json` metadata. The 891 source-symbol roster is the union of the original 140 study genes, 42 molecular-context genes, 66 core East Asian study candidates and 708 distinct directly measured cognition gene-test source symbols from Davies et al. 2018. A symbol may appear in more than one roster. Association/nearest-gene mapping never proves causal biology; annotations are not personal predictions.
+
+## Sources and rebuild
+
+Run from the repository root; place public inputs in a separate temporary directory (`R=/tmp/brain-architecture`). Use `python3 architecture_fetch_proteins.py "$PWD" "$R"` to fetch canonical entries for the original atlas; then `python3 architecture_fetch_extra.py "$PWD" "$R"` for exact reviewed human symbol/synonym profiles for the expanded roster. UniProt queries are batched and ambiguous entries are held. The reference gene transcription architecture comes from [GENCODE release 49](https://www.gencodegenes.org/human/release_49.html) on GRCh38.p14. No need to decompress the 93 MB gzip. Reference links:
+
+- `gencode49.gtf.gz`: https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_49/gencode.v49.annotation.gtf.gz
+- `uniprot-human-reviewed.tsv`: https://rest.uniprot.org/uniprotkb/stream?query=organism_id%3A9606%20AND%20reviewed%3Atrue&format=tsv&fields=accession,length,mass
+- `har2649.json`: https://api.genome.ucsc.edu/getData/track?genome=hg38;track=har2649
+- `hars312.json`: https://api.genome.ucsc.edu/getData/track?genome=hg38;track=hars312
+- `trrust.tsv`: https://www.grnpedia.org/trrust/data/trrust_rawdata.human.tsv
+- `collectri-regulons.csv`: author-provided regulon CSV available with the CollecTRI dataset https://doi.org/10.5281/zenodo.8192729
+
+Then run `python3 architecture_extract.py --reference-dir "$R"`, `node architecture-test.cjs`, `node --check architecture.js`. Reference IDs from `cognition-profile-data.json` may resolve unique historical source symbols. API data can evolve; the deposited JSON is the dated snapshot. GENCODE checksum is retained in the metadata. Protein feature data are UniProt, CC BY 4.0. TRRUST v2 (Han et al., [doi:10.1093/nar/gkx1013](https://doi.org/10.1093/nar/gkx1013)) data annotations and their derivative evidence rows retain CC BY-SA 4.0. CollecTRI (Müller-Dott et al., [doi:10.1093/nar/gkad841](https://doi.org/10.1093/nar/gkad841)) annotations retain CC BY 4.0. No NIH, UCSC, UniProt or other database endorsement implied.
+
+## Methods
+
+- **Protein:** reviewed UniProt canonical sequence length and molecular mass (unmodified sequence), features as annotated, theoretical pI with simple side-chain/terminal charge calculation, GRAVY Kyte–Doolittle hydropathy, charged/aromatic residue fractions. Length/mass percentile is relative to reviewed human UniProt entry distribution; one canonical entry per accession, not one protein per gene. Not experimental folding, stability, or expression.
+- **Gene:** primary chromosomes only; exons, transcripts, exact directed splice boundary pairs, donors/acceptors not in the selected reference transcript, alternative partners, and genomic span. MANE Select prioritized, then Ensembl canonical, APPRIS principal, longest coding CDS and longest spliced transcript. Annotation includes all transcript biotypes. Reference ranks do not imply tissue-expressed or dominant transcript. Protein-coding gene midrank percentile is computed among all 20,097 GENCODE v49 primary-chromosome protein-coding genes with annotated transcript exons; no percentile for noncoding gene structures.
+- **TF:** list signed source evidence, conflicting signs, and PMID links; sort by number of distinct explicit activation references, not causal effect size. TRRUST direction and CollecTRI PMID-decision directions qualify when accompanied by PMID. Default activation and regulon inference are held as indirect/unknown sign. No tissue-context or neuron-specific claims. Shared publications are deduplicated; absence from both resources is missing evidence, not no regulation.
+- **HAR:** UCSC GRCh38 legacy compiled 2,647 mapped intervals and 312 Zoonomia HARs (Keough et al. 2023, [primary Science article](https://pmc.ncbi.nlm.nih.gov/articles/PMC10999243/)); separately count gene-span, exon, 2kb upstream of reference TSS and nearby 100kb flank overlap. Distinct sets not independent and should not be combined as unique HAR counts. A genomic overlap is not a validated enhancer target; HAR assignment from the original morphology study is shown separately.
