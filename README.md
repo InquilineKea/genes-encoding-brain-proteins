@@ -141,3 +141,13 @@ node regulation-test.cjs
 ```
 
 The protein workbench also includes a Chromium/CDP integration test and its reproducible public-source extractor.
+
+### Integrated molecular evidence landscape
+[Comparison explorer](comparison.html) joins the published public modules using a documented source-symbol index plus separate exact Ensembl/accession guards. There are 1,048 source records. Different stable gene identifiers are not silently merged: the discrepant layer is held and linked for inspection; the original evidence remains intact. Canonical protein-level properties are associated with the exact accession. No composite fragility/risk score is calculated. Interactive presets compare measured neuronal turnover, composition chemistry, experimental cell-line splice events, GENCODE reference percentiles, orthology, regulatory breadth and BrainSpan RNA. Pinned proteins can be compared by real data, compartment annotation classes, developmental traces and coverage. Missing values remain missing; CSV exports retain held layers and per-layer coverage.
+
+```sh
+python3 comparison_extract.py
+node comparison-test.cjs
+```
+
+The derived file includes source SHA-256 hashes, the original turnover reference denominator and cohort thresholds, and the human localization annotation prevalence reference. Source-specific pages provide full annotations and primary data links; source association is not causal evidence. The integration contains no personal data.
