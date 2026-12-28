@@ -67,3 +67,51 @@ linear Kirchhoff system. It reports soma/tip voltage, input resistance and curre
 residuals; Rall-type radius exponents, axial resistivity and membrane resistance are adjustable.
 It is an educational passive steady-state coarse compartment model, not active spiking or a
 mechanistic model of the associated genes. Analytical and current-conservation tests are included.
+
+## Pathways & developmental expression workbench
+
+Open [pathways.html](pathways.html). The original 140 study symbols are preserved;
+42 reviewed canonical molecular machinery context proteins are separately
+marked as **not** members of the three selected study rosters. NRXN1 uses its
+reviewed long alpha representative Q9ULB1, not every isoform.
+
+- Reactome release 99 human UniProt-to-pathway all-level mapping plus hierarchy:
+  1,973 distinct gene–pathway pairs across 696 pathways, evidence-code sets
+  retained (2,397 raw mapping rows). Gene Ontology P/F cross-references from
+  reviewed UniProt records: 2,714 annotations, with evidence attribution.
+  Sixteen transparent module definitions use exact roots plus descendant
+  is_a/part_of GO paths (no regulates traversal) and Reactome hierarchy.
+  Molecular routes are explanatory stations, not inferred physical interactions.
+- BrainSpan RNA-seq Gencode v10 gene-level RPKM source ZIP:
+  https://brainspan.org/api/v2/well_known_file_download/267666525 ;
+  SHA256 c0e7293bcffde300272b56643ac17706268f4d4617eb5975f3fe8e2dd38b3b66 .
+  52,376 source rows, 524 tissue samples, 42 donors, 26 sampled structures.
+  Exact stable Ensembl (or Entrez) matching: 139 study genes, 42 companion
+  genes. ATP2A1-AS1 missing; three historical symbols matched through stable IDs.
+  The public derived data contain **only donor-balanced age-bin/region
+  median, quartiles, donor count, tissue count**, rounded to five significant
+  digits. No donor IDs or raw sample-level profiles. A pooled neocortex
+  computes median among sampled cortical regions within donor before between
+  donor aggregation; its changing composition is explicitly labeled.
+  Single-donor medians shown with dashed/hollow marks; quartiles suppressed.
+- Raw or log display, within-gene relative heatmaps, matched region and age,
+  evidence filters, overlap matrix, CSV export and explicit absent data.
+
+Sources: [Allen BrainSpan](https://brainspan.org/static/download.html) (BrainSpan
+Atlas of the Developing Human Brain, Allen Institute and collaborators,
+noncommercial educational derived summaries; cite the original dataset);
+[Reactome download](https://reactome.org/download/) (annotation data CC0);
+[UniProt](https://www.uniprot.org/help/license) (CC BY 4.0);
+[Gene Ontology Consortium](https://geneontology.org/page/use-and-license)
+(CC BY 4.0 ontology version releases/2026-07-26, accessed Dec 28 2026).
+The release-specific GO source URL is https://purl.obolibrary.org/obo/go/go-basic.obo .
+The SHA256 of the ontology snapshot is b08d45b268b8c24ccb2513dbbbc7d4df9f6521c099b413f79eb31e06e0fa3bcc.
+Rebuild compact public data from official sources using the two scripts.
+Loaded source snapshots can change across retrieval dates, so exact counts may differ.
+
+```sh
+python3 pathway_fetch.py --source-dir /tmp/brain-pathway-source
+python3 pathway_extract.py --source-dir /tmp/brain-pathway-source
+node test.cjs
+node pathway-test.cjs
+```
