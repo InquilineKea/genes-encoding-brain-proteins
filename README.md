@@ -151,3 +151,23 @@ node comparison-test.cjs
 ```
 
 The derived file includes source SHA-256 hashes, the original turnover reference denominator and cohort thresholds, and the human localization annotation prevalence reference. Source-specific pages provide full annotations and primary data links; source association is not causal evidence. The integration contains no personal data.
+
+### Residue-resolved structure, matched standard proteins, and expanded evolution
+
+- The protein workbench calculates Cys SG, Met SD and Trp indole target-group and whole-residue solvent-accessible surface area from **actual AlphaFold DB heavy-atom coordinates**. A Web Worker uses a 1.4 Å probe and 48/96/192 deterministic sphere points with element-level radii. See [Shrake & Rupley (1973)](https://pubmed.ncbi.nlm.nih.gov/4760134/) and [AlphaFold DB confidence guidance](https://alphafold.ebi.ac.uk/faq). The exact sequence and residue numbering are checked against the reviewed UniProt sequence before feature overlays. pLDDT, same-model contact geometry and geometric SG–SG proximity are shown separately. This is an approximate monomer structure exposure calculation, not a chemical reaction rate, oxidative damage probability, or shielded interface determination in a native complex.
+- `protein-reference-data.json` contains 20,429 public reviewed canonical protein sequence rows and exact, unique neuronal dSILAC accession matches. The comparison view can exclude atlas accessions, match protein length windows and optionally compartment annotation before summarizing empirical intervals. No imputation, forced matches or significance claims. Cohort histograms and compartment annotation fractions show actual denominators.
+- `splice-perturbation-reference.json` contains per-gene event counts from each public ENCODE rMATS junction-count-only source, with event types and FDR/absolute ΔPSI gate. The workbench compares observed event fractions to non-atlas genes with similar numbers of tested rows. Distinct rows are not independent trials; no assumption of neural splicing susceptibility is made.
+- `evolution_expand.py` expands the reference Compara roster from cached v116 BioMart identity plus bounded aligned coding DNA retrieval. Identity-only records are explicitly marked. The original deterministic dN/dS reference subset is filtered to exclude expanded atlas genes, without filling missing estimates or claiming a human-specific branch rate.
+- Exact Reactome accession membership permits comparison of pinned proteins and shared annotated pathways; nested pathways and annotation coverage mean these are not physical interactions or a statistical enrichment test.
+
+```sh
+python3 structure_reference_extract.py /path/to/public-protein-sources
+python3 splice_reference_extract.py /path/to/public-protein-sources
+python3 evolution_expand.py --source-dir /path/to/ensembl-source-cache --alignment-budget 800
+python3 comparison_extract.py
+node structure-reference-test.cjs
+node comparison-test.cjs
+node evolution-test.cjs
+```
+
+The source URLs and hashes appear in the parent evidence tables and generated reference files. Browser integration tests cover real AlphaFold retrieval, exact sequence gate, worker calculation, selected residue, matched reference, and mobile layout.

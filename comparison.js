@@ -16,7 +16,7 @@ function init(){
  $('presets').innerHTML=presets.map((p,i)=>'<button data-preset="'+i+'">'+E(p[0])+'</button>').join('');
  $('presets').querySelectorAll('button').forEach(b=>b.onclick=()=>preset(+b.dataset.preset));
  ['x','y','color','cohort','loc','require','logx','logy','rank','direction'].forEach(id=>$(id).onchange=()=>{page=0;render()});
- $('query').oninput=()=>{page=0;render()};$('region').onchange=drawDevelopment;
+ $('query').oninput=()=>{page=0;render()};$('region').onchange=drawDevelopment;$('pathMin').onchange=drawPathMap;for(let k of ['refRatio','refLocation','refMetric','refExclude'])$(k).onchange=drawReference;$('refLocation').innerHTML+=Object.entries(C.locNames).map(([k,v])=>'<option value="'+k+'">'+E(v)+'</option>').join('');loadReference();
  $('add').onclick=()=>pin($('pinSearch').value,true);$('pinSearch').onkeydown=e=>{if(e.key==='Enter')pin(e.target.value,true)};
  $('reset').onclick=()=>{pins=['GRIN2B','SHANK2','STXBP6','ATXN2L'].filter(g=>D.genes[g]);render()};
  $('clear').onclick=()=>{pins=[];render()};
@@ -31,7 +31,7 @@ function init(){
 function preset(i){let p=presets[i];$('x').value=p[1];$('y').value=p[2];$('require').value=p[3];$('logx').checked=p[4];$('logy').checked=p[5];$('rank').value=p[1];page=0;render()}
 function pin(x,notify=false){let g=Object.keys(D.genes).find(k=>k.toLowerCase()===String(x).trim().toLowerCase());if(!g){if(notify)$('pinSearch').setCustomValidity('Choose a gene symbol from the source list.'),$('pinSearch').reportValidity(),$('pinSearch').setCustomValidity('');return}if(!pins.includes(g)){if(pins.length>=6)pins.pop();pins.unshift(g)}$('pinSearch').value=g;render()}
 function filters(){return C.filter(A,{cohort:$('cohort').value,loc:$('loc').value,require:$('require').value,query:$('query').value})}
-function render(){filtered=filters();drawScatter();drawSummary();drawPins();drawMatrix()}
+function render(){filtered=filters();drawScatter();drawSummary();drawPins();drawReference();drawMatrix()}
 const transform=(x,log)=>log?Math.log10(x):x;
 function domain(vals,key,log){let lo=Math.min(...vals),hi=Math.max(...vals);if(!log&&key.endsWith('Pct')){lo=0;hi=100}else if(!log&&['srsf1Sig','k562Sig','hepg2Sig','brainE','brainS','harOverlap','se','extraJunctions'].includes(key))lo=0;if(lo===hi){lo-=.5;hi+=.5}let pad=(hi-lo)*.035;return [lo-pad,hi+pad]}
 const colors={hit:'#ffb16e',tested:'#a79cf5',unknown:'#6b879f',original:'#6de2cc','eas-core':'#eab56c','eas-extended':'#d3a1f3',global:'#8ea9ff',context:'#9bafbb'};
@@ -69,7 +69,7 @@ function drawPins(){
   return '<article class="pin-card" style="border-top:4px solid '+pal[i]+'"><h3>'+E(g)+'<button data-drop="'+E(g)+'" aria-label="Remove '+E(g)+'">×</button></h3><p class="pin-name">'+E(z.name)+' · '+E(z.accession||'no reviewed accession')+'</p>'+z.cohorts.map(c=>'<span class="badge">'+E(C.cohortNames[c])+'</span>').join('')+flags+s+'<details><summary>Biological and source details</summary><p>'+E(d.function||'No protein function match.')+'</p><p><b>Localization:</b> '+E(loc||'No matched location class')+'</p><p><b>TF activation references:</b> '+E(tf||'No direction-supported mapped TF record')+'</p><p><b>Pathway modules:</b> '+E(d.modules.join(' · ')||'No original module assignment')+'</p><p><b>Original study evidence:</b> '+E(source||'Not an original study record')+'<br><b>Davies gene-test p:</b> '+E(tests||'No row')+'</p>'+d.easDirect.map(t=>'<p><b>'+E(t.study)+'</b> '+E(t.phenotype)+' · '+E(t.type)+' p='+E(t.p.toExponential(2))+'</p>').join('')+d.easLead.map(t=>'<p>Reported lead '+E(t.snp)+' · '+E(t.study)+' · '+E(t.phenotype)+'; source relation not causal.</p>').join('')+'</details><div class="linkgrid">'+chip('protein-workbench',g,'3D & turnover')+chip('architecture',g,'Exons & TF')+chip('regulation',g,'QTL / SE')+chip('evolution',g,'Orthologs')+chip('cognition',g,'Study & RNA')+'</div></article>'
  }).join(''):'<p class="quiet">Pin up to six genes by clicking a plot point or entering a symbol.</p>';
  $('pins').querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>{pins=pins.filter(g=>g!==b.dataset.drop);render()});
- drawHeat();drawLoc();drawDevelopment();
+ drawHeat();drawLoc();drawDevelopment();drawPathMap();
 }
 function drawHeat(){
  const ks=['lengthPct','junctionPct','transcriptPct','turnoverPct','sulfurPct','trpPct'];
@@ -116,4 +116,50 @@ function drawLocationMap(){
  }
  $('locationMap').innerHTML=h+'</svg><div class="quiet small">Colored points indicate pinned proteins; click a compartment to filter the landscape.</div>';
  $('locationMap').querySelectorAll('[data-loc]').forEach(n=>{let f=()=>{$('loc').value=$('loc').value===n.dataset.loc?'all':n.dataset.loc;page=0;render()};n.onclick=f;n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+}
+
+let reference=null,referenceLoading=false,referenceError=null;
+async function loadReference(){
+ if(reference||referenceLoading)return;referenceLoading=true;
+ try{let r=await fetch('protein-reference-data.json');if(!r.ok)throw Error(r.status);reference=await r.json();reference.byAcc=new Map(reference.rows.map(a=>[a[0],a]));drawReference()}catch(e){referenceError=e.message;drawReference()}finally{referenceLoading=false}
+}
+function drawReference(){
+ if(!reference){$('refStatus').textContent=referenceError?'Reference retrieval unavailable: '+referenceError:'Loading reviewed human reference…';return}
+ let key=$('refMetric').value,opts={ratio:Number($('refRatio').value),location:$('refLocation').value,exclude:$('refExclude').checked}, rows=pins.map((g,i)=>{let z=D.genes[g],target=reference.byAcc.get(z.accession),hold=z.proteinMismatch||z.held.includes('workbench');return {g,c:pal[i],s:target&&!hold?ReferenceCore.summarize(reference.rows,target,key,opts):{x:null,n:0,eligible:0,p:null}}});
+ $('refStatus').textContent=reference.rows.length.toLocaleString()+' reviewed accessions · '+reference.rows.filter(z=>z[7]!==null).length.toLocaleString()+' unique measured mean half-lives · '+(opts.exclude?'Atlas accessions excluded from the comparator pool.':'Atlas accessions allowed except selected target.');
+ let hi=Math.max(...rows.flatMap(a=>[a.s.q90,a.s.x].filter(C.finite)),1),L=94,W=650,H=53;
+ let h='<svg viewBox="0 0 765 '+Math.max(85,rows.length*H+30)+'" role="img" aria-label="Length and compartment matched reference distributions">';const px=x=>L+W*x/hi;
+ for(let i=0;i<=5;i++){let x=hi*i/5;h+='<path d="M'+px(x)+' 15V'+(20+rows.length*H)+'" stroke="#2b455a"/><text x="'+px(x)+'" y="12" fill="#a9bdcf" text-anchor="middle" font-size="10">'+E(fmt(x,2))+'</text>'}
+ for(let [i,{g,c,s}] of rows.entries()){let y=35+i*H;h+='<text x="8" y="'+(y+4)+'" fill="'+c+'" font-size="12">'+E(g)+'</text>';
+  if(C.finite(s.q50)){h+='<path d="M'+px(s.q10)+' '+y+'H'+px(s.q90)+'" stroke="#b7cbd7" stroke-width="2"/><rect x="'+px(s.q25)+'" y="'+(y-8)+'" width="'+Math.max(1,px(s.q75)-px(s.q25))+'" height="16" rx="3" fill="#2b5b76"/><path d="M'+px(s.q50)+' '+(y-9)+'V'+(y+9)+'" stroke="#c5dce7" stroke-width="2"/>'}
+  if(C.finite(s.x))h+='<circle cx="'+px(s.x)+'" cy="'+y+'" r="6" stroke="#fff" fill="'+c+'"><title>'+E(g+' = '+fmt(s.x)+', reference median '+fmt(s.q50))+'</title></circle>';
+  h+='<text x="'+L+'" y="'+(y+23)+'" fill="#a7bcce" font-size="10">n='+s.n.toLocaleString()+' · '+(s.p===null?'percentile held':fmt(s.p,1)+'th matched percentile')+'</text>';
+ }$('refPlot').innerHTML=h+'</svg>';
+ $('refTable').innerHTML='<thead><tr><th>Protein</th><th>Selected value</th><th>Eligible matches</th><th>Measured / available</th><th>10th</th><th>25th</th><th>Median</th><th>75th</th><th>90th</th><th>Matched percentile</th></tr></thead><tbody>'+rows.map(({g,s})=>'<tr><td>'+E(g)+'</td><td>'+fmt(s.x,3)+'</td><td>'+s.eligible+'</td><td>'+s.n+'</td>'+['q10','q25','q50','q75','q90','p'].map(k=>'<td>'+fmt(s[k],2)+'</td>').join('')+'</tr>').join('')+'</tbody>';
+ drawReferenceCohort(key,opts);
+}
+
+function drawReferenceCohort(k,opts){
+ const unique=new Map();for(let [g,z] of filtered){let r=reference.byAcc.get(z.accession);if(r&&!z.proteinMismatch&&!z.held.includes('workbench'))unique.set(r[0],r)}
+ let cohort=[...unique.values()],bg=reference.rows.filter(r=>!opts.exclude||!r[6]),f=ReferenceCore.accessors[k],ca=cohort.map(f).filter(C.finite),ba=bg.map(f).filter(C.finite);
+ let hi=Math.max(...ca,...ba,1),nb=20,L=45,W=560,H=170,T=15,bin=vs=>{let a=Array(nb).fill(0);for(const v of vs)a[Math.min(nb-1,Math.floor(v/hi*nb))]++;return a.map(x=>vs.length?x/vs.length:0)},cb=bin(ca),bb=bin(ba),top=Math.max(...cb,...bb,.01),px=x=>L+W*x/hi,py=x=>T+H-H*x/top;
+ let h='<svg viewBox="0 0 630 230" role="img" aria-label="Filtered source cohort versus reviewed human protein distribution">';
+ for(let i=0;i<=4;i++){let y=py(top*i/4);h+='<path d="M'+L+' '+y+'H'+(L+W)+'" stroke="#304a5d"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" fill="#a8bdce" font-size="10">'+fmt(100*top*i/4,1)+'%</text><text x="'+px(hi*i/4)+'" y="205" text-anchor="middle" fill="#a8bdce" font-size="10">'+fmt(hi*i/4,2)+'</text>'}
+ for(let i=0;i<nb;i++){let x=L+W*i/nb,w=W/nb;h+='<rect x="'+(x+1)+'" y="'+py(bb[i])+'" width="'+(w-2)+'" height="'+Math.max(0,T+H-py(bb[i]))+'" fill="#7699bd" opacity=".7"/><rect x="'+(x+w*.24)+'" y="'+py(cb[i])+'" width="'+(w*.52)+'" height="'+Math.max(0,T+H-py(cb[i]))+'" fill="#8de4c6" opacity=".9"/>'}
+ $('refCohortPlot').innerHTML=h+'</svg><p class="quiet small"><span style="color:#8de4c6">● Filtered source n='+ca.length+' · median '+fmt(ReferenceCore.quantile(ca,.5),2)+'</span> · <span style="color:#9bbadc">● Reference n='+ba.length.toLocaleString()+' · median '+fmt(ReferenceCore.quantile(ba,.5),2)+'</span></p>';
+ let c=cohort.filter(r=>r[5]),b=bg.filter(r=>r[5]);$('refLocCohort').innerHTML='<div class="quiet small">Annotated unique accessions: '+c.length+'/'+cohort.length+' filtered · '+b.length.toLocaleString()+'/'+bg.length.toLocaleString()+' reference</div>'+Object.entries(C.locNames).map(([key,label],i)=>{let x=c.length?100*c.filter(r=>(r[4]&(1<<i))!==0).length/c.length:null,y=b.length?100*b.filter(r=>(r[4]&(1<<i))!==0).length/b.length:null;return '<div class="loc-pair"><span>'+E(label)+'</span><div><i style="width:'+(x||0)+'%;background:#8de4c6"></i><i style="width:'+(y||0)+'%;background:#7699bd"></i></div><small>'+fmt(x,1)+'% / '+fmt(y,1)+'%</small></div>'}).join('');
+}
+
+function drawPathMap(){
+ const all=new Map(),selected=new Map();for(let [g,z] of A){for(let t of z.details.reactome||[]){if(!all.has(t.id))all.set(t.id,new Set());all.get(t.id).add(z.accession||g)}}
+ pins.forEach((g,i)=>{for(let t of D.genes[g].details.reactome||[]){if(!selected.has(t.id))selected.set(t.id,{...t,genes:[]});selected.get(t.id).genes.push({g,i})}});
+ let n=+$('pathMin').value,rows=[...selected.values()].filter(t=>t.genes.length>=n).sort((a,b)=>b.genes.length-a.genes.length||all.get(a.id).size-all.get(b.id).size||a.name.localeCompare(b.name)).slice(0,12);
+ if(!rows.length){$('pathMap').innerHTML='<p class="quiet">No pathways meet this pinned-membership threshold. Try all memberships or pin other proteins.</p>';$('pathDetails').innerHTML='';return}
+ let H=Math.max(175,rows.length*34+35),left=85,right=310;
+ let h='<svg viewBox="0 0 720 '+H+'" role="img" aria-label="Pinned genes linked to shared Reactome pathways">';
+ pins.forEach((g,i)=>{let y=18+(H-36)*(i+.5)/Math.max(1,pins.length);h+='<text x="8" y="'+(y+4)+'" fill="'+pal[i]+'" font-size="11">'+E(g)+'</text><circle cx="'+left+'" cy="'+y+'" r="5" fill="'+pal[i]+'"/>'});
+ rows.forEach((t,j)=>{let y=22+j*34;t.genes.forEach(({g,i})=>{let yy=18+(H-36)*(i+.5)/Math.max(1,pins.length);h+='<path d="M'+left+' '+yy+' C180 '+yy+' 221 '+y+' '+right+' '+y+'" fill="none" stroke="'+pal[i]+'" stroke-opacity=".65" stroke-width="1.6"/>'});h+='<g data-path="'+E(t.id)+'" tabindex="0" role="button" class="path-node"><circle cx="'+right+'" cy="'+y+'" r="5" fill="#a0d9eb"/><text x="'+(right+13)+'" y="'+(y+4)+'" font-size="10.6" fill="#c9e2ed">'+E(t.name.length>57?t.name.slice(0,54)+'…':t.name)+' · '+t.genes.length+'</text><title>'+E(t.name+' · '+all.get(t.id).size+' exact atlas accessions')+'</title></g>'});
+ $('pathMap').innerHTML=h+'</svg>';
+ const choose=id=>{let t=selected.get(id),members=A.filter(([g,z])=>z.details.reactome?.some(a=>a.id===id));$('pathDetails').innerHTML='<p><b><a href="https://reactome.org/content/detail/'+E(id)+'">'+E(t.name)+' ↗</a></b> · '+t.genes.length+' pinned genes · '+all.get(id).size+' distinct atlas protein accessions</p><div class="linkgrid">'+members.slice(0,40).map(([g,z])=>'<button data-path-pin="'+E(g)+'">'+E(g)+'</button>').join('')+(members.length>40?'<span class="quiet">+'+(members.length-40)+' more source records</span>':'')+'</div>';$('pathDetails').querySelectorAll('[data-path-pin]').forEach(b=>b.onclick=()=>pin(b.dataset.pathPin))};
+ $('pathMap').querySelectorAll('[data-path]').forEach(x=>{x.onclick=()=>choose(x.dataset.path);x.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(x.dataset.path)}}});choose(rows[0].id);
 }

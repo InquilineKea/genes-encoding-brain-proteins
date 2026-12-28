@@ -6,6 +6,7 @@ def sid(x): return x.split('.')[0] if isinstance(x,str) and x.startswith('ENSG')
 def valid(x): return isinstance(x,(float,int)) and math.isfinite(x)
 A=load('architecture-data.json'); W=load('protein-workbench-data.json'); R=load('regulation-data.json'); E=load('evolution-data.json'); C=load('cognition-data.json'); P=load('cognition-profile-data.json'); D=load('development-data.json'); M=load('pathway-data.json'); O=load('data.json'); Q=load('eas-core-genes.json')
 a={x['symbol']:x for x in A['records']}; w=W['genes']; r=R['genes']; evo={x['symbol']:x for x in E['records']}; orig={x['symbol']:x for x in O['genes']}; profiles={**D['genes'],**P['genes']}
+spliceRef=load('splice-perturbation-reference.json')
 symbols=sorted(set(a)|set(w)|set(r)|set(orig)|set(Q['extended'])|set(Q['global']))
 locs=[('nucleus',r'nuclear|nucleus|nucleolus|chromosom|chromatin'),('soma',r'cytoplasm|cytosol|cytoplasmic|cytoskeleton'),('mito',r'mitochondri'),('er',r'endoplasmic reticulum|golgi'),('membrane',r'plasma membrane|cell membrane|cell surface|basolateral|apical membrane'),('dendrite',r'dendrit|postsynap|spine'),('axon',r'axon|presynap|synaptic vesicle|bouton'),('endo',r'endosom|lysosom|phagosome|autophago'),('outside',r'extracellular|secreted|external side')]
 out={}
@@ -58,6 +59,15 @@ for g in symbols:
   v['srsf1Sig']=sum(z['significant'] for z in s.values()) if s else None
   v['srsf1Tested']=sum(z['tested'] for z in s.values()) if s else None
   v['srsf1Max']=max((abs(t['deltaPSI'])*100 for z in s.values() for t in z['events']),default=None)
+  det['srsf1Matched']={}
+  for cell,k in [('K562','k562'),('HepG2','hepg2')]:
+   if cell not in s:continue
+   n=s[cell]['tested'];rate=s[cell]['significant']/n if n else None
+   peers=[x[2]/x[1] for x in spliceRef['cellLines'][cell]['rows'] if not x[3] and n/2<=x[1]<=n*2 and x[1]>0]
+   if rate is not None:
+    pct=100*(sum(x<rate for x in peers)+.5*sum(x==rate for x in peers))/len(peers) if len(peers)>=30 else None
+    v[k+'MatchedPct']=pct;det['srsf1Matched'][cell]={'n':len(peers),'rate':rate,'median':statistics.median(peers) if peers else None,'percentile':pct}
+
  if ag:
   det['hars']={k:{'overlap':u['overlapCount'],'promoter':u['promoterCount'],'nearest':u.get('nearest')} for k,u in ag.get('hars',{}).items()}
   v['harOverlap']=sum(u['overlapCount'] for u in ag.get('hars',{}).values())
@@ -69,8 +79,7 @@ for g in symbols:
  if h and 'evolution' not in conflicts:
   det['evolution']={}
   for sp,zs in h.get('homology',{}).items():
-   zs=[u for u in zs if u.get('type')=='ortholog_one2one' and u.get('confidence')==1]
-   if len(zs)!=1:continue
+   if len(zs)!=1 or zs[0].get('type')!='ortholog_one2one' or zs[0].get('confidence')!=1:continue
    u=zs[0];est=u.get('estimate') or {};v[sp+'Identity']=u.get('humanIdentity');v[sp+'Omega']=est.get('omega') if not est.get('hold') else None
    det['evolution'][sp]={'geneId':u.get('geneId'),'humanProteinId':u.get('humanProteinId'),'codons':est.get('alignedCodons'),'dN':est.get('dN'),'dS':est.get('dS'),'hold':est.get('hold')}
  if d and 'development' not in conflicts:
@@ -83,13 +92,25 @@ for g in symbols:
     # median of bin medians, not pooled donor estimate
     v['postnatalMedian']=statistics.median(post)
  det['modules']=[t['name'] for t in M['groups'] if g in t['members']]
+ # Exact accession pathway membership, from both source-specific extracts, not a PPI edge.
+ pr={}
+ for record in P.get('protein',{}).get(g,[]):
+  if record.get('accession')==z['accession'] and not proteinMismatch:
+   for t in record.get('reactome',[]):pr[t['id']]={'id':t['id'],'name':t['name'],'codes':t.get('codes',[])}
+ og=M['genes'].get(g,{})
+ if og.get('accession')==z['accession'] and not proteinMismatch:
+  for k,vv in og.get('pathways',{}).items():
+   code=vv if isinstance(vv,list) else [vv] if isinstance(vv,str) else []
+   pr.setdefault(k,{'id':k,'name':M['pathways'][k]['name'],'codes':code})
+ det['reactome']=sorted(pr.values(),key=lambda t:t['id'])
+ v['reactomeCount']=len(pr) if any(x.get('accession')==z['accession'] for x in P.get('protein',{}).get(g,[])) or og.get('accession')==z['accession'] and bool(z['accession']) else None
  det['easDirect']=[{'study':t['study'],'phenotype':t['phenotype'],'p':t['p'],'type':t.get('method',t.get('kind'))} for t in C['geneTests'] if t['gene']==g and t.get('tier')=='gene']
  det['easLead']=[{'study':t['study'],'phenotype':t['phenotype'],'p':t['p'],'snp':t['snp'],'type':t['kind']} for t in C['variants'] if g in t['genes'] and t.get('lead')]
  det['globalTests']=[t['p'] for t in C['davies']['genes'] if t['gene']==g]
  det['originalEvidence']=[k for k in ['common2017','rare2026','morph2023'] if o.get(k)]
  z['coverage']={'sequence':valid(v.get('aaLength')),'architecture':valid(v.get('canonicalExons')),'turnover':valid(v.get('halfLife')),'oxidation':valid(v.get('sulfurPct')),'srsf1':valid(v.get('srsf1Tested')),'regulation':valid(v.get('brainE')),'evolution':valid(v.get('chimpIdentity')) or valid(v.get('mouseIdentity')),'development':bool(det.get('development')),'localization':bool(det.get('locTerms'))}
  out[g]=z
-sourcefiles=['architecture-data.json','protein-workbench-data.json','regulation-data.json','evolution-data.json','cognition-data.json','cognition-profile-data.json','development-data.json','pathway-data.json','data.json','eas-core-genes.json']
+sourcefiles=['architecture-data.json','protein-workbench-data.json','regulation-data.json','evolution-data.json','cognition-data.json','cognition-profile-data.json','development-data.json','pathway-data.json','data.json','eas-core-genes.json','splice-perturbation-reference.json']
 meta={'schema':'integrated-molecular-evidence-v1','sourceHashes':{f:hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in sourcefiles},'stages':P['stages'],'locationBackground':W['meta']['locationBackground'],'turnoverReference':W['meta']['sources']['turnover'],'reference':A['meta']['background'],'counts':{k:sum(z['coverage'][k] for z in out.values()) for k in next(iter(out.values()))['coverage']},'conflicts':sum(bool(z['held'] or z['proteinMismatch']) for z in out.values())}
 Path('comparison-data.json').write_text(json.dumps({'meta':meta,'genes':out},ensure_ascii=False,separators=(',',':')))
 print('rows',len(out),'coverage',meta['counts'],'identifier holds',meta['conflicts'])

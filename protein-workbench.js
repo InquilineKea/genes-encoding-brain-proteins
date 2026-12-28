@@ -60,8 +60,8 @@ function renderArchitecture(g){
 function renderSelected(){
  const g=data.genes[gene], p=g.proteins.find(x=>x.accession===current);
  $('selected').innerHTML='<div class="genehead"><strong>'+esc(gene)+'</strong><span class="name">'+esc(p?.name||g.name||'No exact protein mapping')+'</span>'+(p?chip(p.accession)+chip(p.length+' aa')+chip(fmt(p.massDa/1000,1)+' kDa')+link('comparison.html?gene='+encodeURIComponent(gene),'Compare evidence')+link('https://www.uniprot.org/uniprotkb/'+p.accession+'/entry','UniProt')+(g.ensembl?link('https://www.proteinatlas.org/'+g.ensembl,'Human Protein Atlas'):''):'')+'</div>';
- renderSrsf1(g);renderArchitecture(g);
- if(!p){['function','turnover','oxidation','localization'].forEach(x=>$(x).innerHTML=unknown('No exact reviewed-protein mapping.'));$('localization-graphic').innerHTML='';points=[];modelToken++;$('structure-status').textContent='No exact protein model accession';draw();return}
+ renderSrsf1(g);renderSpliceReference(g);renderArchitecture(g);
+ if(!p){['function','turnover','oxidation','localization'].forEach(x=>$(x).innerHTML=unknown('No exact reviewed-protein mapping.'));$('localization-graphic').innerHTML='';points=[];modelToken++;resetChem('No reviewed protein model.');$('structure-status').textContent='No exact protein model accession';draw();return}
  $('function').innerHTML='<p>'+esc(p.function||'Reviewed functional annotation not available.')+'</p><details><summary>Protein identifier / reference</summary>'+link('https://www.uniprot.org/uniprotkb/'+p.accession+'/entry','UniProt '+p.accession)+'</details>';
  renderLocation(p,g);renderTurnover(p);renderOxidation(p);renderModel(p);
 }
@@ -85,7 +85,7 @@ function prepare(raw){
  return raw.map(p=>({...p,x:p.x-c[0],y:p.y-c[1],z:p.z-c[2]}));
 }
 async function renderModel(p){
- const token=++modelToken, a=p.accession;points=[];angleX=.42;angleY=.6;zoom=1;
+ const token=++modelToken, a=p.accession;points=[]; resetChem();angleX=.42;angleY=.6;zoom=1;
  $('af-link').href='https://alphafold.ebi.ac.uk/entry/'+a;$('pdb-link').href='https://www.rcsb.org/search?request='+encodeURIComponent(JSON.stringify({query:{type:'terminal',service:'text',parameters:{attribute:'rcsb_polymer_entity_container_identifiers.reference_sequence_identifiers.database_accession',operator:'exact_match',value:a}},return_type:'polymer_entity'}));
  $('structure-status').textContent='Retrieving actual AlphaFold DB coordinates for '+a+'…';draw();
  try{
@@ -95,16 +95,16 @@ async function renderModel(p){
  const list=await r.json(), meta=list.find(x=>x.pdbUrl&&x.uniprotAccession===a)||list.find(x=>x.pdbUrl);
  if(!meta)throw Error('no available PDB model');
  const coords=await fetch(meta.pdbUrl,{signal:AbortSignal.timeout(20000)});if(!coords.ok)throw Error('coordinate file unavailable');
- const raw=parsePdb(await coords.text());if(raw.length<3)throw Error('no Cα coordinates');
- m={points:prepare(raw),meta};modelCache.set(a,m);if(modelCache.size>5)modelCache.delete(modelCache.keys().next().value);
+ const pdb=await coords.text();const raw=parsePdb(pdb);if(raw.length<3)throw Error('no Cα coordinates');
+ m={points:prepare(raw),meta,pdb};modelCache.set(a,m);if(modelCache.size>5)modelCache.delete(modelCache.keys().next().value);
  }
  if(token!==modelToken)return;
  points=m.points;
  const mean=points.reduce((n,p)=>n+p.q,0)/points.length;
  $('structure-status').textContent=points.length+' Cα residues · mean displayed pLDDT '+fmt(mean,1)+' · '+(m.meta.modelEntityId||a);
  $('structure-caption').textContent='Actual AlphaFold DB model '+(m.meta.modelEntityId||a)+' v'+(m.meta.latestVersion||'?')+'; Cα trace, colored by per-residue pLDDT. '+(points.length!==p.length?'Partial model ('+points.length+' of '+p.length+' aa). ':'')+'Predicted monomer, not experimental structure, oligomer, membrane orientation or motion. Drag to orbit; zoom controls below.';
- draw();
- }catch(e){if(token!==modelToken)return;$('structure-status').textContent='Actual coordinates unavailable: '+e.message+'. Open AlphaFold DB for this accession.';$('structure-caption').textContent='No synthetic substitute is displayed.';draw()}
+ draw();chemModel={m,p,token};runChem();
+ }catch(e){if(token!==modelToken)return;$('structure-status').textContent='Actual coordinates unavailable: '+e.message+'. Open AlphaFold DB for this accession.';$('structure-caption').textContent='No synthetic substitute is displayed.';resetChem('No actual structure available.');draw()}
 }
 function draw(){
  const dpr=Math.min(devicePixelRatio||1,2), w=viewport.clientWidth*dpr,h=viewport.clientHeight*dpr;if(!w||!h)return;
@@ -117,7 +117,12 @@ function draw(){
  const edges=[];
  for(let i=1;i<transformed.length;i++){const a=transformed[i-1],b=transformed[i],ra=points[i-1],rb=points[i];if(a.chain===b.chain&&b.r===a.r+1&&Math.hypot(ra.x-rb.x,ra.y-rb.y,ra.z-rb.z)<6)edges.push([a,b,(a.z+b.z)/2])}
  edges.sort((a,b)=>a[2]-b[2]);ctx.lineCap='round';ctx.lineJoin='round';
- for(const [a,b,z] of edges){ctx.strokeStyle=color((a.q+b.q)/2);ctx.globalAlpha=.65+.35*(z/radius+1)/2;ctx.lineWidth=Math.max(1.2,Math.min(5,scale*.7))*dpr;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+ for(const [a,b,z] of edges){ctx.strokeStyle=$('chemColor').value==='exposure'?'#607689':color((a.q+b.q)/2);ctx.globalAlpha=.65+.35*(z/radius+1)/2;ctx.lineWidth=Math.max(1.2,Math.min(5,scale*.7))*dpr;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+ ctx.globalAlpha=1;
+ if($('chemColor').value==='exposure'||chemFocus){
+   const allowed=new Map(chemFiltered().map(r=>[r.chain+':'+r.r,r]));
+   for(const p of transformed){let r=allowed.get(p.chain+':'+p.r),sel=chemFocus&&chemFocus.r===p.r&&chemFocus.chain===p.chain;if((r&&$('chemColor').value==='exposure')||sel){ctx.beginPath();ctx.arc(p.x,p.y,(sel?7:Math.max(2.6,3.5+(r?.targetFraction||0)*3))*dpr,0,2*Math.PI);ctx.fillStyle=sel?'#ffffff':chemHue(r);ctx.globalAlpha=sel?1:.92;ctx.fill();if(sel){ctx.strokeStyle='#ffc68b';ctx.lineWidth=2*dpr;ctx.stroke();ctx.font=(12*dpr)+'px system-ui';ctx.fillStyle='#fff';ctx.fillText(chemFocus.aa+chemFocus.r,p.x+10*dpr,p.y-8*dpr)}}}
+ }
  ctx.globalAlpha=1;
 }
 viewport.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];viewport.setPointerCapture(e.pointerId)});
@@ -138,5 +143,77 @@ async function init(){
  $('go').onclick=()=>choose($('search').value);$('search').onkeydown=e=>{if(e.key==='Enter')choose($('search').value)};
  $('accession').onchange=()=>{current=$('accession').value;renderSelected()};
  const s=new URLSearchParams(location.search).get('gene');choose(s&&data.genes[s]?s:data.genes.GRIN2B?'GRIN2B':Object.keys(data.genes)[0]);
+}
+
+
+// Residue-resolved structural chemistry, from the actual coordinate file. Each request
+// has an accession/selection token so late worker results cannot overwrite another gene.
+let chemWorker=null,chemModel=null,chemData=null,chemFocus=null,chemFeatures=[],chemSequencePromise=null,chemSerial=0;
+function resetChem(message='Waiting for the actual model…'){
+ ++chemSerial;if(chemWorker){chemWorker.terminate();chemWorker=null}
+ chemModel=null;chemData=null;chemFocus=null;chemFeatures=[];
+ $('chemStatus').textContent=message;for(let id of ['chemStats','chemMap','chemSelected','chemTable'])$(id).innerHTML='';
+}
+function chemFiltered(){return (chemData?.residues||[]).filter(r=>(!$('confidentOnly').checked||r.q>=70)&&($('chemType').value==='all'||r.aa===$('chemType').value))}
+const chemHue=r=>r.aa==='C'?'#ffd26c':r.aa==='M'?'#65ddd1':'#c6a6ff';
+async function runChem(){
+ if(!chemModel){$('chemStatus').textContent='No model loaded. Choose a reviewed protein with AlphaFold coordinates.';return}
+ if(chemWorker)chemWorker.terminate();const serial=++chemSerial,{m,p,token}=chemModel;
+ chemData=null;chemFocus=null;chemFeatures=[];$('chemStats').innerHTML='';$('chemMap').innerHTML='';$('chemSelected').innerHTML='';$('chemTable').innerHTML='';
+ $('chemStatus').textContent='Calculating reactive-site solvent accessibility from actual model atoms…';
+ try{
+  if(!chemSequencePromise)chemSequencePromise=fetch('protein-sequence-features.json').then(r=>{if(!r.ok)throw Error('sequence lookup unavailable');return r.json()}).catch(()=>null);
+  const seqs=await chemSequencePromise;if(serial!==chemSerial||token!==modelToken)return;
+  const rec=seqs?.accessions?.[p.accession];chemWorker=new Worker('structure-chemistry-worker.js');
+  chemWorker.onmessage=e=>{
+   if(serial!==chemSerial||token!==modelToken)return;let x=e.data;
+   if(x.type==='progress'){$('chemStatus').textContent='Calculated '+x.done+' / '+x.total+' reactive residues…';return}
+   if(x.type==='error'){$('chemStatus').textContent=x.message;chemWorker?.terminate();chemWorker=null;return}
+   chemData=x.result;chemData.matched=x.matched;chemFeatures=x.matched?(rec?.features||[]):[];
+   $('chemStatus').textContent=chemData.atoms.toLocaleString()+' model heavy atoms · '+chemData.points+' sphere points per atom · '+chemData.residues.length+' mapped reactive residues'+(x.matched?' · exact sequence match to reviewed UniProt':' · model sequence incomplete or not exact; annotation overlay held')+(chemData.missingTarget?' · '+chemData.missingTarget+' incomplete targets held':'');
+   chemWorker?.terminate();chemWorker=null;renderChem();
+  };
+  chemWorker.onerror=e=>{if(serial===chemSerial)$('chemStatus').textContent='Structural calculation unavailable: '+e.message;chemWorker?.terminate();chemWorker=null};
+  chemWorker.postMessage({pdb:m.pdb,sequence:rec?.sequence||null,samples:Number($('sasaSamples').value)});
+ }catch(e){if(serial===chemSerial)$('chemStatus').textContent=e.message}
+}
+function renderChem(){
+ if(!chemData)return;let rs=chemFiltered(),types={C:'Cysteine · sulfur SG',M:'Methionine · sulfur SD',W:'Tryptophan · indole ring'};
+ const grouped=['C','M','W'].map(k=>{let z=rs.filter(r=>r.aa===k),visible=z.filter(r=>r.targetArea>=10);return '<div><strong>'+z.length+'</strong><span>'+types[k]+'</span><small>'+visible.length+' with ≥10 Å² group SASA (display cutoff)</small></div>'});
+ $('chemStats').innerHTML='<div class="chem-metrics">'+grouped.join('')+'</div><p class="note">Showing '+rs.length+' / '+chemData.residues.length+' calculated residues. Marker size in the 3D view indicates the accessible fraction of the target group atom-sphere area, not probability. Choose exposure coloring above.</p>';
+ let n=chemModel?.p.length||Math.max(...rs.map(r=>r.r),1),L=43,W=660,T=18,H=120,hi=Math.max(...rs.map(x=>x.targetArea),10),px=r=>L+W*(r-1)/Math.max(n-1,1),py=v=>T+H-H*v/hi;
+ let h='<svg viewBox="0 0 725 210" role="img" aria-label="Reactive residue target group accessibility along the protein"><rect x="'+L+'" y="'+T+'" width="'+W+'" height="'+H+'" fill="#172d3d" stroke="#3c5870"/>';
+ for(let i=0;i<=4;i++){let v=hi*i/4;h+='<path d="M'+L+' '+py(v)+'H'+(L+W)+'" stroke="#35505d"/><text x="'+(L-6)+'" y="'+(py(v)+4)+'" fill="#a8bfcd" text-anchor="end" font-size="10">'+fmt(v,0)+'</text>'}
+ for(let z of chemFeatures){if(!Number.isFinite(z.start)||!Number.isFinite(z.end))continue;let c=z.type==='Transmembrane'?'#b89bf4':z.type==='Domain'||z.type==='Repeat'?'#65d3bc':'#7899b0';h+='<rect x="'+px(z.start)+'" y="155" width="'+Math.max(1,px(z.end)-px(z.start))+'" height="9" fill="'+c+'" opacity=".8"><title>'+esc(z.type+' '+z.start+'–'+z.end+' '+z.description)+'</title></rect>'}
+ for(let r of rs){let x=px(r.r),y=py(r.targetArea);h+='<circle data-r="'+esc(r.chain+':'+r.r)+'" cx="'+x+'" cy="'+y+'" r="3.2" fill="'+chemHue(r)+'" tabindex="0" role="button"><title>'+esc(r.aa+r.r+' · '+fmt(r.targetArea)+' Å² · pLDDT '+fmt(r.q,1))+'</title></circle>'}
+ h+='<text x="9" y="83" transform="rotate(-90 9 83)" fill="#a8bfcd" font-size="10">group SASA (Å²)</text><text x="'+L+'" y="182" fill="#a8bfcd" font-size="10">1</text><text x="'+(L+W)+'" y="182" text-anchor="end" fill="#a8bfcd" font-size="10">'+n+' aa</text><text x="'+(L+W/2)+'" y="200" text-anchor="middle" fill="#a8bfcd" font-size="10">Model residue position · feature strip (if sequence exact)</text></svg>';
+ $('chemMap').innerHTML=h;$('chemMap').querySelectorAll('[data-r]').forEach(t=>{let f=()=>selectChem(t.dataset.r);t.onclick=f;t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+ $('chemTable').innerHTML='<thead><tr><th>Position</th><th>Target SASA Å²</th><th>Residue SASA Å²</th><th>pLDDT</th><th>Contacting residues ≤4 Å</th></tr></thead><tbody>'+rs.slice().sort((a,b)=>b.targetArea-a.targetArea).map(r=>'<tr><td><button data-r="'+esc(r.chain+':'+r.r)+'" style="color:'+chemHue(r)+'">'+esc(r.aa+r.r)+'</button></td><td>'+fmt(r.targetArea,1)+'</td><td>'+fmt(r.area,1)+'</td><td>'+fmt(r.q,1)+'</td><td>'+r.contactCount+(r.disulfideCandidate?' · close SG pair':'')+'</td></tr>').join('')+'</tbody>';
+ $('chemTable').querySelectorAll('[data-r]').forEach(t=>t.onclick=()=>selectChem(t.dataset.r));draw();
+}
+function selectChem(k){
+ let r=(chemData?.residues||[]).find(x=>x.chain+':'+x.r===k);if(!r)return;chemFocus=r;$('chemColor').value='exposure';
+ let f=chemFeatures.filter(x=>x.start<=r.r&&x.end>=r.r);
+ $('chemSelected').innerHTML='<div class="chem-focus"><h3 style="color:'+chemHue(r)+'">'+esc(r.aa+r.r)+' · selected residue</h3><p>Group exposure '+fmt(r.targetArea,2)+' Å²; full residue '+fmt(r.area,2)+' Å²; model pLDDT '+fmt(r.q,1)+'. '+(f.length?'Reviewed features: '+esc(f.map(x=>x.type+' '+x.description).join(' · ')):'No exact overlapping feature annotation.')+'</p><p>Nearby residues within 4 Å of target atoms: '+esc(r.contacts.map(x=>x.aa+x.r+' '+x.atom+' '+fmt(x.d,2)+' Å').join(' · ')||'None')+'</p>'+(r.disulfideCandidate?'<p>Geometric SG–SG candidate: C'+r.disulfideCandidate.r+' at '+fmt(r.disulfideCandidate.d,2)+' Å. Not a verified disulfide.</p>':'')+'</div>';draw();
+}
+$('sasaRun').onclick=runChem;$('confidentOnly').onchange=renderChem;$('chemType').onchange=renderChem;$('chemColor').onchange=draw;
+
+let spliceReferencePromise,spliceSequence=0;
+async function renderSpliceReference(g){
+ const token=++spliceSequence;$('spliceReference').innerHTML='<p class="note">Loading cell-line-specific matched event-count references…</p>';
+ if(!g.ensembl){$('spliceReference').innerHTML='<p class="note">No stable gene ID for comparison.</p>';return}
+ try{
+  if(!spliceReferencePromise)spliceReferencePromise=fetch('splice-perturbation-reference.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+  const ref=await spliceReferencePromise;if(token!==spliceSequence)return;
+  let h='<h3>Compared with standard tested genes</h3><p class="note">Matched non-atlas genes with 0.5–2× the target’s number of tested rMATS rows, in each cell line separately. The passing-event fraction is measured here; it is not a neuron-specific fragility score. Rows can be correlated and are not independent trials.</p>';
+  for(let [cell,d] of Object.entries(ref.cellLines)){
+   let r=d.rows.find(x=>x[0]===g.ensembl);
+   if(!r){h+='<p class="note">'+cell+': exact stable gene ID not present among tested rows.</p>';continue}
+   let n=r[1],s=r[2],cmp=d.rows.filter(x=>!x[3]&&x[1]>=n/2&&x[1]<=n*2),vals=cmp.map(x=>x[2]/x[1]).sort((a,b)=>a-b),v=s/n;
+   let q=t=>{let i=(vals.length-1)*t;return vals.length?vals[Math.floor(i)]+(vals[Math.ceil(i)]-vals[Math.floor(i)])*(i-Math.floor(i)):null},p=cmp.length>=30?100*(vals.filter(x=>x<v).length+.5*vals.filter(x=>x===v).length)/vals.length:null;
+   h+='<div class="splice-benchmark"><h4>'+cell+' · '+s+'/'+n+' ('+fmt(100*v,1)+'%)</h4><p>Compared with '+cmp.length.toLocaleString()+' matched non-atlas genes (of '+d.rows.length.toLocaleString()+' tested). Median '+(q(.5)===null?'—':fmt(100*q(.5),1)+'%')+'; IQR '+(q(.25)===null?'—':fmt(100*q(.25),1)+'–'+fmt(100*q(.75),1)+'%')+'; matched midrank '+(p===null?'held':fmt(p,1)+'th percentile')+'.</p><div class="bar"><b style="width:'+Math.min(100,v*100)+'%"></b></div><table><thead><tr><th>Event class</th><th>Passing / tested</th></tr></thead><tbody>'+Object.entries(r[4]).map(([k,z])=>'<tr><td>'+esc(({SE:'Skipped exon',A3SS:'Alternative acceptor',A5SS:'Alternative donor',MXE:'Mutually exclusive exon',RI:'Retained intron'})[k]||k)+'</td><td>'+z[1]+' / '+z[0]+'</td></tr>').join('')+'</tbody></table></div>';
+  }
+  $('spliceReference').innerHTML=h;
+ }catch(e){if(token===spliceSequence)$('spliceReference').textContent='Reference comparison unavailable: '+e.message}
 }
 init().catch(e=>{$('coverage').textContent=e.message});
