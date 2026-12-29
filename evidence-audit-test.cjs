@@ -1,0 +1,6 @@
+const assert=require('node:assert/strict'),C=require('./evidence-audit-core.js'),data=require('./data.json');const s=C.tdlSummary(data.genes);
+assert.equal(s.rows,42);assert.equal(s.tagged,23);assert.equal(s.below,14);assert.equal(s.above,9);assert(s.aboveSymbols.includes('NSF'));assert(s.aboveSymbols.includes('ADTRP'));assert(s.aboveSymbols.includes('PBRM1'));
+const row=data.genes.find(g=>g.symbol==='NSF').morph2023.tdl;assert.deepEqual(C.tdlThresholds(row).map(t=>[t.tag,t.below]),[['Intelligence',false],['EA',true]]);
+assert.equal(C.tdlThresholds(null).length,0);for(const d of C.MORPH_SUMMARY)for(const ep of ['length','branch']){const a=C.fisherCI(d[ep],d.subjects),b=C.fisherCI(d[ep],d.cells);assert(a.lo<=a.r&&a.r<=a.hi);assert(b.hi-b.lo<a.hi-a.lo);}
+const left=C.fisherCI(Math.sqrt(.39),13),right=C.fisherCI(.3,9);assert(left.lo<right.hi&&right.lo<left.hi);assert(right.lo<0&&right.hi>0);assert(Math.abs(left.lo-.1120802)<1e-6);assert.equal(C.fisherCI(.3,3),null);
+console.log('Source-set thresholds (42 rows, 23 intelligence-tagged, nine above), NSF and summary-correlation interval arithmetic verified.');
