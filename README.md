@@ -1,4 +1,8 @@
-# Genes Encoding Brain Proteins · Intelligence & Dendritic Complexity
+# Legacy repository — Genetics of Intelligence and Neuronal Complexity Atlas
+
+**Canonical project:** [Genetics of Intelligence and Neuronal Complexity](https://inquilinekea.github.io/intelligence-neuronal-complexity-atlas/) · [new source repository](https://github.com/InquilineKea/intelligence-neuronal-complexity-atlas).
+
+The original public source files are preserved here. Existing webpage URLs redirect to their corresponding canonical pages, preserving query parameters and fragments; assets remain accessible.
 
 A public educational evidence atlas. It separates population-level gene associations,
 rare coding-variant gene tests, and gene expression linked to human neuronal morphology.
