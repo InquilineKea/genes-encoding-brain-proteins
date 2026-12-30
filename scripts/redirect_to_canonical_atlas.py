@@ -22,12 +22,12 @@ for p in sorted(ROOT.rglob("*.html")):
     target=NEW+suffix
     # Existing canonical/OG/schema references are updated without touching assets or relative paths.
     t=src.replace(OLD_BASE,NEW)
-    if not re.search(r'<link\\b[^>]*rel=["\\\']canonical["\\\']',t,re.I):
+    if 'rel="canonical"' not in t.lower() and "rel='canonical'" not in t.lower():
         t=re.sub(r"</head>",'<link rel="canonical" href="'+escape(target,quote=True)+'"></head>',t,count=1,flags=re.I)
-    t,n=re.subn(r"<head\\b[^>]*>",lambda m:m.group(0)+SCRIPT,t,count=1,flags=re.I)
+    t,n=re.subn(r"<head\b[^>]*>",lambda m:m.group(0)+SCRIPT,t,count=1,flags=re.I)
     if n!=1:continue
     banner='<noscript><p>This atlas moved to <a href="'+escape(target,quote=True)+'">Genetics of Intelligence and Neuronal Complexity</a>. The original record remains available below.</p></noscript>'
-    t=re.sub(r"<body\\b[^>]*>",lambda m:m.group(0)+banner,t,count=1,flags=re.I)
+    t=re.sub(r"<body\b[^>]*>",lambda m:m.group(0)+banner,t,count=1,flags=re.I)
     if rel.as_posix()=="index.html":
         t=t.replace("Human Cortical Neurons<br>&amp; Intelligence","Genetics of Intelligence<br>&amp; Neuronal Complexity")
     p.write_text(t,encoding="utf-8");changed+=1
